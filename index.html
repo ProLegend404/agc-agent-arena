@@ -4,51 +4,82 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>AGC Agent Arena | Build on $AGC</title>
-    <!-- Tailwind CSS CDN -->
-    <script src="[https://cdn.tailwindcss.com](https://cdn.tailwindcss.com)"></script>
-    <!-- Lucide Icons -->
-    <script src="[https://unpkg.com/lucide@latest](https://unpkg.com/lucide@latest)"></script>
-    <!-- Google Fonts -->
-    <link rel="preconnect" href="[https://fonts.googleapis.com](https://fonts.googleapis.com)">
-    <link rel="preconnect" href="[https://fonts.gstatic.com](https://fonts.gstatic.com)" crossorigin>
-    <link href="[https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=Inter:wght@300;400;500;600;700&display=swap](https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=Inter:wght@300;400;500;600;700&display=swap)" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        brand: {
-                            gold: '#F3BA2F',
-                            cyan: '#00F0FF',
-                            dark: '#0B0E14',
-                            card: '#151921',
-                            border: '#232936'
+        if (window.tailwind) {
+            tailwind.config = {
+                theme: {
+                    extend: {
+                        colors: {
+                            brand: {
+                                gold: '#F3BA2F',
+                                cyan: '#00F0FF',
+                                dark: '#0B0E14',
+                                card: '#151921',
+                                border: '#232936'
+                            }
+                        },
+                        fontFamily: {
+                            sans: ['Inter', 'sans-serif'],
+                            display: ['Chakra Petch', 'sans-serif'],
                         }
-                    },
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                        display: ['Chakra Petch', 'sans-serif'],
                     }
                 }
-            }
+            };
         }
     </script>
     <style>
+        * { box-sizing: border-box; }
         body {
             background-color: #0B0E14;
             color: #E2E8F0;
-            font-family: 'Inter', sans-serif;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            margin: 0;
         }
-        .glow-gold {
-            box-shadow: 0 0 20px rgba(243, 186, 47, 0.25);
+        .font-display {
+            font-family: 'Chakra Petch', system-ui, sans-serif;
         }
-        .glow-cyan {
-            box-shadow: 0 0 20px rgba(0, 240, 255, 0.25);
+        /* Fallback layout & card styles if Tailwind CDN doesn't load */
+        header {
+            background: rgba(21, 25, 33, 0.9);
+            border-bottom: 1px solid #232936;
+            padding: 12px 16px;
         }
-        .border-gradient {
-            border-image: linear-gradient(to right, #F3BA2F, #00F0FF) 1;
+        main {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 16px;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+        @media (min-width: 1024px) {
+            main { grid-template-columns: 2fr 1fr; }
+        }
+        .bg-brand-card, .bg-brand-dark {
+            background-color: #151921;
+            border: 1px solid #232936;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+        }
+        button {
+            cursor: pointer;
+            border-radius: 8px;
+            padding: 8px 14px;
+            font-weight: 600;
+            border: none;
         }
         canvas {
+            display: block;
+            width: 100%;
+            height: auto;
+            border-radius: 12px;
+            border: 1px solid #232936;
             background: radial-gradient(circle at center, #151921 0%, #0B0E14 100%);
         }
     </style>
@@ -67,7 +98,7 @@
                     <span class="text-xs text-brand-gold font-medium">Build on $AGC Ecosystem</span>
                 </div>
             </div>
-            
+
             <div class="flex items-center space-x-3">
                 <div id="walletBadge" class="hidden md:flex items-center space-x-2 bg-brand-dark border border-brand-border px-3 py-1.5 rounded-full text-xs">
                     <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
@@ -86,9 +117,9 @@
 
         <!-- Left / Top: Arena Canvas & Controls -->
         <div class="lg:col-span-2 space-y-4">
-            
+
             <!-- Game HUD -->
-            <div class="bg-brand-card border border-brand-border rounded-xl p-4 flex items-center justify-between">
+            <div class="bg-brand-card border border-brand-border rounded-xl p-4 flex items-center justify-between flex-wrap gap-3">
                 <div>
                     <div class="text-xs text-gray-400 uppercase tracking-wider font-display">Score</div>
                     <div id="scoreDisplay" class="text-2xl font-bold font-display text-brand-cyan">0</div>
@@ -110,7 +141,7 @@
             <!-- Canvas Viewport -->
             <div class="relative bg-brand-card border border-brand-border rounded-xl overflow-hidden aspect-video shadow-2xl flex items-center justify-center">
                 <canvas id="gameCanvas" width="800" height="450" class="w-full h-full object-contain"></canvas>
-                
+
                 <!-- Overlay Start Screen -->
                 <div id="overlayScreen" class="absolute inset-0 bg-brand-dark/90 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center space-y-4">
                     <div class="w-16 h-16 rounded-2xl bg-brand-gold/10 border border-brand-gold/30 flex items-center justify-center text-brand-gold mb-2">
@@ -156,8 +187,7 @@
         <div class="space-y-4">
 
             <!-- Submission Badge Box -->
-            <div class="bg-brand-card border border-brand-gold/40 rounded-xl p-5 relative overflow-hidden glow-gold">
-                <div class="absolute -right-8 -bottom-8 w-32 h-32 bg-brand-gold/5 rounded-full blur-2xl"></div>
+            <div class="bg-brand-card border border-brand-gold/40 rounded-xl p-5 relative overflow-hidden">
                 <div class="flex items-center justify-between mb-3">
                     <span class="px-2.5 py-1 rounded-full bg-brand-gold/10 border border-brand-gold/30 text-brand-gold text-xs font-bold font-display uppercase tracking-wider">
                         Ecosystem Submission
@@ -171,7 +201,7 @@
                 <div class="space-y-2 text-xs">
                     <div class="flex items-center justify-between border-b border-brand-border/60 pb-2">
                         <span class="text-gray-400">Live URL:</span>
-                        <span class="font-mono text-brand-cyan">agc-agent-arena.github.io</span>
+                        <span class="font-mono text-brand-cyan">agent-arena.vercel.app</span>
                     </div>
                     <div class="flex items-center justify-between border-b border-brand-border/60 pb-2">
                         <span class="text-gray-400">Source Verification:</span>
@@ -186,7 +216,7 @@
                     <i data-lucide="code" class="w-4 h-4 text-brand-cyan"></i>
                     <span>Verified Smart Contract</span>
                 </h4>
-                
+
                 <div class="space-y-2">
                     <div class="text-xs text-gray-400">BNB Chain Contract Address</div>
                     <div class="bg-brand-dark border border-brand-border p-2.5 rounded-lg flex items-center justify-between text-xs font-mono">
@@ -225,7 +255,7 @@
                     </h4>
                     <span class="text-xs text-gray-500 font-mono">Top Agents</span>
                 </div>
-                
+
                 <div class="space-y-2 text-xs font-mono">
                     <div class="flex items-center justify-between p-2 rounded bg-brand-dark/50 border border-brand-border/40">
                         <div class="flex items-center space-x-2">
@@ -259,21 +289,20 @@
         <div class="max-w-7xl mx-auto px-4 flex flex-col md:flex-row items-center justify-between text-xs text-gray-500 space-y-2 md:space-y-0">
             <div>AGC Agent Arena &copy; Built for the Agentic Coin Ecosystem</div>
             <div class="flex items-center space-x-4">
-                <a href="[https://agcc.fun/ecosystem](https://agcc.fun/ecosystem)" target="_blank" class="hover:text-brand-gold transition">agcc.fun/ecosystem</a>
-                <a href="[https://bscscan.com/address/0xD73c8A20E51Da582ECa85796c4F554FeF8ec26](https://bscscan.com/address/0xD73c8A20E51Da582ECa85796c4F554FeF8ec26)" target="_blank" class="hover:text-brand-gold transition">BscScan Verified</a>
+                <a href="https://agcc.fun/ecosystem" target="_blank" class="hover:text-brand-gold transition">agcc.fun/ecosystem</a>
+                <a href="https://bscscan.com/address/0xD73c8A20E51Da582ECa85796c4F554FeF8ec26" target="_blank" class="hover:text-brand-gold transition">BscScan Verified</a>
             </div>
         </div>
     </footer>
 
     <!-- Logic & Canvas Script -->
     <script>
-        // Init Lucide Icons
-        lucide.createIcons();
+        if (window.lucide) {
+            lucide.createIcons();
+        }
 
-        // Smart Contract Address
         const ARENA_CONTRACT_ADDRESS = "0xD73c8A20E51Da582ECa85796c4F554FeF8ec26";
 
-        // Wallet State
         let isConnected = false;
         let userAddress = "";
 
@@ -296,7 +325,6 @@
             alert("Contract address copied to clipboard!");
         }
 
-        // Canvas Game Engine
         const canvas = document.getElementById('gameCanvas');
         const ctx = canvas.getContext('2d');
         const overlay = document.getElementById('overlayScreen');
@@ -310,9 +338,7 @@
             x: 100,
             y: 225,
             size: 16,
-            speed: 5,
-            vy: 0,
-            vx: 0
+            speed: 5
         };
 
         let hazards = [];
@@ -345,23 +371,18 @@
         function update() {
             if (!isRunning) return;
 
-            // Player Movement
             if (keys['ArrowUp'] || keys['w'] || keys['W']) agent.y -= agent.speed;
             if (keys['ArrowDown'] || keys['s'] || keys['S']) agent.y += agent.speed;
             if (keys['ArrowLeft'] || keys['a'] || keys['A']) agent.x -= agent.speed;
             if (keys['ArrowRight'] || keys['d'] || keys['D']) agent.x += agent.speed;
 
-            // Boundaries
             agent.x = Math.max(agent.size, Math.min(canvas.width - agent.size, agent.x));
             agent.y = Math.max(agent.size, Math.min(canvas.height - agent.size, agent.y));
 
-            // Spawn
             spawnObstacle();
 
-            // Update Hazards
             for (let i = hazards.length - 1; i >= 0; i--) {
                 hazards[i].x -= hazards[i].speed;
-                // Collision
                 if (agent.x + agent.size > hazards[i].x &&
                     agent.x - agent.size < hazards[i].x + hazards[i].width &&
                     agent.y + agent.size > hazards[i].y &&
@@ -371,7 +392,6 @@
                 if (hazards[i].x < -50) hazards.splice(i, 1);
             }
 
-            // Update Orbs
             for (let i = orbs.length - 1; i >= 0; i--) {
                 orbs[i].x -= orbs[i].speed;
                 const dist = Math.hypot(agent.x - orbs[i].x, agent.y - orbs[i].y);
@@ -391,7 +411,6 @@
         function draw() {
             ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-            // Draw Grid
             ctx.strokeStyle = '#1F2937';
             ctx.lineWidth = 1;
             for (let x = 0; x < canvas.width; x += 40) {
@@ -407,7 +426,6 @@
                 ctx.stroke();
             }
 
-            // Draw Agent
             ctx.fillStyle = '#F3BA2F';
             ctx.shadowColor = '#F3BA2F';
             ctx.shadowBlur = 15;
@@ -416,13 +434,11 @@
             ctx.fill();
             ctx.shadowBlur = 0;
 
-            // Draw Hazards
             ctx.fillStyle = '#EF4444';
             hazards.forEach(h => {
                 ctx.fillRect(h.x, h.y, h.width, h.height);
             });
 
-            // Draw Orbs
             ctx.fillStyle = '#00F0FF';
             ctx.shadowColor = '#00F0FF';
             ctx.shadowBlur = 10;
@@ -444,6 +460,7 @@
 
         function startGame() {
             overlay.classList.add('hidden');
+            overlay.style.display = 'none';
             score = 0;
             hazards = [];
             orbs = [];
@@ -461,6 +478,7 @@
                 document.getElementById('highScoreDisplay').innerText = highScore;
             }
             overlay.classList.remove('hidden');
+            overlay.style.display = 'flex';
         }
     </script>
 </body>
