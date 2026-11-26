@@ -151,11 +151,38 @@
                     <p class="text-sm text-gray-400 max-w-md">
                         Steer your Agentic Bot through market volatility hazards, collect AGC Orbs, and clear obstacle waves to earn top ecosystem rewards.
                     </p>
-                    <div class="text-xs text-gray-500 font-mono">Use Arrow Keys or WASD to navigate</div>
+                    <div class="text-xs text-gray-500 font-mono">Use D-Pad, drag on screen, or Arrow Keys / WASD</div>
                     <button onclick="startGame()" class="bg-brand-gold hover:bg-yellow-400 text-black font-bold px-8 py-3 rounded-lg transition shadow-lg shadow-brand-gold/20">
                         Launch Agent Run
                     </button>
                 </div>
+            </div>
+
+            <!-- Mobile On-Screen Controller -->
+            <div class="bg-brand-card border border-brand-border rounded-xl p-4 flex flex-col items-center justify-center space-y-2 select-none">
+                <button type="button"
+                    onpointerdown="setPad('up', true)" onpointerup="setPad('up', false)" onpointerleave="setPad('up', false)" onpointercancel="setPad('up', false)"
+                    class="w-14 h-12 rounded-lg bg-brand-dark border border-brand-border text-brand-gold font-bold text-lg flex items-center justify-center active:bg-brand-gold active:text-black">
+                    ▲
+                </button>
+                <div class="flex items-center space-x-2">
+                    <button type="button"
+                        onpointerdown="setPad('left', true)" onpointerup="setPad('left', false)" onpointerleave="setPad('left', false)" onpointercancel="setPad('left', false)"
+                        class="w-14 h-12 rounded-lg bg-brand-dark border border-brand-border text-brand-gold font-bold text-lg flex items-center justify-center active:bg-brand-gold active:text-black">
+                        ◀
+                    </button>
+                    <button type="button"
+                        onpointerdown="setPad('down', true)" onpointerup="setPad('down', false)" onpointerleave="setPad('down', false)" onpointercancel="setPad('down', false)"
+                        class="w-14 h-12 rounded-lg bg-brand-dark border border-brand-border text-brand-gold font-bold text-lg flex items-center justify-center active:bg-brand-gold active:text-black">
+                        ▼
+                    </button>
+                    <button type="button"
+                        onpointerdown="setPad('right', true)" onpointerup="setPad('right', false)" onpointerleave="setPad('right', false)" onpointercancel="setPad('right', false)"
+                        class="w-14 h-12 rounded-lg bg-brand-dark border border-brand-border text-brand-gold font-bold text-lg flex items-center justify-center active:bg-brand-gold active:text-black">
+                        ▶
+                    </button>
+                </div>
+                <div class="text-[11px] text-gray-400 font-mono">Tap/hold buttons, drag inside arena, or use WASD / Arrows</div>
             </div>
 
             <!-- Staking & Parameters Box -->
@@ -344,6 +371,45 @@
         let hazards = [];
         let orbs = [];
         const keys = {};
+        const padState = { up: false, down: false, left: false, right: false };
+        let isDraggingCanvas = false;
+
+        function setPad(dir, active) {
+            padState[dir] = active;
+        }
+
+        canvas.style.touchAction = 'none';
+
+        function moveAgentFromClientPos(clientX, clientY) {
+            const rect = canvas.getBoundingClientRect();
+            if (!rect.width || !rect.height) return;
+            const scaleX = canvas.width / rect.width;
+            const scaleY = canvas.height / rect.height;
+            agent.x = (clientX - rect.left) * scaleX;
+            agent.y = (clientY - rect.top) * scaleY;
+            agent.x = Math.max(agent.size, Math.min(canvas.width - agent.size, agent.x));
+            agent.y = Math.max(agent.size, Math.min(canvas.height - agent.size, agent.y));
+        }
+
+        canvas.addEventListener('pointerdown', (e) => {
+            if (!isRunning) return;
+            isDraggingCanvas = true;
+            canvas.setPointerCapture(e.pointerId);
+            moveAgentFromClientPos(e.clientX, e.clientY);
+        });
+
+        canvas.addEventListener('pointermove', (e) => {
+            if (!isRunning || !isDraggingCanvas) return;
+            moveAgentFromClientPos(e.clientX, e.clientY);
+        });
+
+        canvas.addEventListener('pointerup', () => {
+            isDraggingCanvas = false;
+        });
+
+        canvas.addEventListener('pointercancel', () => {
+            isDraggingCanvas = false;
+        });
 
         window.addEventListener('keydown', e => keys[e.key] = true);
         window.addEventListener('keyup', e => keys[e.key] = false);
@@ -371,10 +437,10 @@
         function update() {
             if (!isRunning) return;
 
-            if (keys['ArrowUp'] || keys['w'] || keys['W']) agent.y -= agent.speed;
-            if (keys['ArrowDown'] || keys['s'] || keys['S']) agent.y += agent.speed;
-            if (keys['ArrowLeft'] || keys['a'] || keys['A']) agent.x -= agent.speed;
-            if (keys['ArrowRight'] || keys['d'] || keys['D']) agent.x += agent.speed;
+            if (keys['ArrowUp'] || keys['w'] || keys['W'] || padState.up) agent.y -= agent.speed;
+            if (keys['ArrowDown'] || keys['s'] || keys['S'] || padState.down) agent.y += agent.speed;
+            if (keys['ArrowLeft'] || keys['a'] || keys['A'] || padState.left) agent.x -= agent.speed;
+            if (keys['ArrowRight'] || keys['d'] || keys['D'] || padState.right) agent.x += agent.speed;
 
             agent.x = Math.max(agent.size, Math.min(canvas.width - agent.size, agent.x));
             agent.y = Math.max(agent.size, Math.min(canvas.height - agent.size, agent.y));
